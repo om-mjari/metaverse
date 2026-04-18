@@ -6,7 +6,10 @@ const { verifyToken, verifyJwtToken } = require("./authMiddleware");
 
 const app = express();
 const corsOptions = {
-  origin: ["https://dc0ozeu89x61.cloudfront.net"],
+  origin: [
+    "https://dc0ozeu89x61.cloudfront.net",
+    "https://dc0oze0u89x61.cloudfront.net",
+  ],
   methods: ["GET", "POST", "PUT", "DELETE"],
   credentials: true,
 };
@@ -88,10 +91,15 @@ io.on("connection", (socket) => {
     const roomId = typeof data === "string" ? data : data.roomId;
     const username =
       typeof data === "string" ? "User" : data.username || "User";
+    const payloadEmail = typeof data === "object" ? data.email : "";
+    const tokenEmail =
+      socket.user?.email ||
+      socket.user?.["cognito:username"] ||
+      socket.user?.username ||
+      "";
     const participantEmail =
-      typeof data === "string"
-        ? "unknown"
-        : data.email || socket.user?.email || "unknown";
+      (payloadEmail || tokenEmail || "").toString().trim().toLowerCase() ||
+      "unknown";
     const requestedSpawn = typeof data === "string" ? null : data.spawn;
     const isHostRequest = Boolean(typeof data === "object" && data.isHost);
     const x = Number.isFinite(requestedSpawn?.x)

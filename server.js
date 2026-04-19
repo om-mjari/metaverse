@@ -5,12 +5,29 @@ const cors = require("cors");
 const { verifyToken, verifyJwtToken } = require("./authMiddleware");
 
 const app = express();
+const allowedOrigins = (
+  process.env.CORS_ORIGINS ||
+  "https://dc0ozeu89x61.cloudfront.net,https://dc0oze0u89x61.cloudfront.net,http://localhost:3000,http://localhost:3001"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const corsOptions = {
-  origin: [
-    "https://dc0ozeu89x61.cloudfront.net",
-    "https://dc0oze0u89x61.cloudfront.net",
-  ],
-  methods: ["GET", "POST", "PUT", "DELETE"],
+  origin: (origin, callback) => {
+    if (!origin) {
+      callback(null, true);
+      return;
+    }
+
+    if (allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
+      callback(null, true);
+      return;
+    }
+
+    callback(new Error("CORS blocked for this origin"));
+  },
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   credentials: true,
 };
 
@@ -40,14 +57,27 @@ app.get("/", (req, res) => {
   res.send("Backend running 🚀");
 });
 
-app.get("/secure-data", verifyToken, (req, res) => {
+app.post("/api/login", (req, res) => {
+  const rawEmail = (req.body?.email || "").toString().trim().toLowerCase();
+
+  if (!rawEmail) {
+    return res.status(400).json({ message: "Email is required" });
+  }
+
+  return res.json({
+    message: "Login endpoint reachable",
+    email: rawEmail,
+  });
+});
+
+app.get("/api/secure-data", verifyToken, (req, res) => {
   res.json({
     message: "You are authenticated ✅",
     user: req.user,
   });
 });
 
-app.get("/presence/:email", (req, res) => {
+app.get("/api/presence/:email", (req, res) => {
   const rawEmail = decodeURIComponent(req.params.email || "")
     .trim()
     .toLowerCase();

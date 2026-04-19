@@ -4,30 +4,9 @@ const cors = require("cors");
 const { verifyToken, verifyJwtToken } = require("./authMiddleware");
 
 const app = express();
-const allowedOrigins = (
-  process.env.CORS_ORIGINS ||
-  "https://dc0ozeu89x61.cloudfront.net,https://dc0oze0u89x61.cloudfront.net,http://localhost:3000,http://localhost:3001"
-)
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
 const corsOptions = {
-  origin: (origin, callback) => {
-    if (!origin) {
-      callback(null, true);
-      return;
-    }
-
-    if (allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
-      callback(null, true);
-      return;
-    }
-
-    callback(new Error("CORS blocked for this origin"));
-  },
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  credentials: true,
+  origin: "*",
+  methods: ["GET", "POST"],
 };
 
 app.use(cors(corsOptions));
